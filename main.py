@@ -26,14 +26,14 @@ async def health():
             'model' : os.getenv('MODEL')}
 
 client = OpenAI(
-        base_url=os.getenv('BASE_URL'),
-        api_key=os.getenv('OPENROUTER_API_KEY'),
+        base_url='http://127.0.0.1:9931',
+        api_key='sk-or-salidfjew8fhasdfhesoijefaoie;ajioje;'
         )
 
 @app.post('/chat')
 def chat(q: Query) -> str:
     resp = client.chat.completions.create(
-            model=os.getenv('MODEL'),
+            model='blablabla',
             messages=[{
                 'role': 'system',
                 'content': f'You extract names, into this schema: {Names.model_json_schema()}',
