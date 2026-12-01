@@ -18,3 +18,8 @@ then
 ```python
 uv run main.py
 ```
+
+
+-----------------
+
+![https://github.com/SDAIAAcademy](SDAIA Academy)
