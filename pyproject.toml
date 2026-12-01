@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "fastapi[standard]>=0.165.0",
     "openai>=3.61.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
