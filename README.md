@@ -22,4 +22,4 @@ uv run main.py
 
 -----------------
 
-![https://github.com/SDAIAAcademy](SDAIA Academy)
+![SDAIA Academy](https://github.com/SDAIAAcademy)
