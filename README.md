@@ -3,7 +3,7 @@
 to run code 
 
 ```bash
-cp .env.example.env
+cp .env.example .env
 ```
 Then fill in Openrouter API Key
 then
