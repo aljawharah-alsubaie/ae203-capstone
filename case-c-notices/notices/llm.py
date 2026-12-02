@@ -103,7 +103,8 @@ def complete(messages: list[dict], settings: Settings, ledger: Ledger, *, tools:
     models = [settings.model] + [m for m in fallbacks if m != settings.model]
     last_error: Exception | None = None
     for model in models:
-        for attempt in range(2):
+        for attempt in range(3):
+            _pace(settings)
             try:
                 resp = client(settings).chat.completions.create(model=model, messages=messages, **kw)
                 ledger.add(resp.usage, getattr(resp, "model", model), time.perf_counter() - t0)
@@ -116,7 +117,31 @@ def complete(messages: list[dict], settings: Settings, ledger: Ledger, *, tools:
                     continue
                 if status and status not in (429,) and status < 500:
                     raise
-                time.sleep(2 * (attempt + 1))
+                if attempt < 2:
+                    time.sleep(_retry_after(e) or (15, 45)[attempt])  # rate limited: wait, then try again
+    raise last_error  # type: ignore[misc]
+
+
+_last_call = [0.0]
+
+
+def _pace(settings: Settings) -> None:
+    """Keep calls MIN_CALL_INTERVAL seconds apart: OpenRouter's free models allow 20 requests a minute."""
+    default = "3.5" if settings.provider == "openrouter" and settings.model.endswith(":free") else "0"
+    gap = float(os.getenv("MIN_CALL_INTERVAL") or default)
+    wait = _last_call[0] + gap - time.monotonic()
+    if wait > 0:
+        time.sleep(wait)
+    _last_call[0] = time.monotonic()
+
+
+def _retry_after(e: Exception) -> float:
+    try:
+        return min(120.0, float(e.response.headers.get("retry-after")))  # type: ignore[attr-defined]
+    except (AttributeError, TypeError, ValueError):
+        return 0.0
+
+
     raise last_error  # type: ignore[misc]
 
 

@@ -107,6 +107,7 @@ def main() -> None:
     ap.add_argument("--cases", default=str(ROOT / "eval" / "cases.jsonl"))
     ap.add_argument("--note", default="", help="what changed since the last run, and why")
     ap.add_argument("--no-log", action="store_true", help="do not append to runs.jsonl")
+    ap.add_argument("--log-anyway", action="store_true", help="log even when model calls failed (rate limits)")
     args = ap.parse_args()
 
     settings = Settings.from_env()
@@ -165,6 +166,12 @@ def main() -> None:
                          "retrieve_min_score": settings.retrieve_min_score, "status_timeout": settings.status_timeout},
             "cases": len(cases), "pass_rate": rates, "overall": round(total_ok / len(cases), 3), **stats,
             "failures": failures, "note": args.note}
+    failed_calls = [f["id"] for f in failures if "model call failed" in f["detail"]]
+    if failed_calls and not args.log_anyway:
+        print(f"\nNOT LOGGED: the model could not be reached for {len(failed_calls)} cases ({', '.join(failed_calls[:5])}"
+              f"...), usually a rate limit (429). This run measures the provider, not the assistant. Wait, or add "
+              f"credit, and run again (or pass --log-anyway).")
+        return
     if not args.no_log:
         with (ROOT / "runs.jsonl").open("a", encoding="utf-8") as f:
             f.write(json.dumps(line, ensure_ascii=False) + "\n")
