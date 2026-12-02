@@ -2,6 +2,8 @@
 
 Case: **C (disruption notices for operations)**, AE-203 *Building Applications on Language Models*, SDAIA Academy.
 
+**Team:** Aljawharah Alsubaie (الجوهرة السبيعي)
+
 > 🇸🇦 Arabic walkthrough of the whole project: [GUIDE_AR.md](GUIDE_AR.md)
 
 ## Run it
