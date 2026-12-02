@@ -97,6 +97,11 @@ def complete(messages: list[dict], settings: Settings, ledger: Ledger, *, tools:
         kw["tools"] = tools
     if json_mode:
         kw["response_format"] = {"type": "json_object"}
+    if settings.provider == "openrouter":
+        # Thinking models spend output tokens on reasoning first; with a small max_tokens nothing is left for the
+        # answer and the reply comes back empty. REASONING: low (default), medium, high, or off.
+        effort = os.getenv("REASONING", "low").strip().lower() or "low"
+        kw["extra_body"] = {"reasoning": {"enabled": False} if effort == "off" else {"effort": effort, "exclude": True}}
     if _openai_class().__module__.startswith("langfuse"):
         kw["name"] = name  # shown as the generation's name in Langfuse
     fallbacks = [m for m in os.getenv("LLM_FALLBACKS", "").split(",") if m]
@@ -108,6 +113,7 @@ def complete(messages: list[dict], settings: Settings, ledger: Ledger, *, tools:
             try:
                 resp = client(settings).chat.completions.create(model=model, messages=messages, **kw)
                 ledger.add(resp.usage, getattr(resp, "model", model), time.perf_counter() - t0)
+                last_finish[0] = getattr(resp.choices[0], "finish_reason", None)
                 return resp.choices[0].message
             except (APIStatusError, APIConnectionError, APITimeoutError) as e:
                 last_error = e
@@ -123,6 +129,7 @@ def complete(messages: list[dict], settings: Settings, ledger: Ledger, *, tools:
 
 
 _last_call = [0.0]
+last_finish: list = [None]  # finish_reason of the last reply: "length" means max_tokens cut it off
 
 
 def _pace(settings: Settings) -> None:

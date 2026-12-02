@@ -199,7 +199,10 @@ class NoticeAssistant:
                 trace["model_refs"] = d.policy_refs
                 errors = check_notice(d, date, disrupted, unavailable, given, sits)
             except (ValueError, ValidationError) as e:
-                d, errors = None, [f"not a valid notice object: {str(e)[:300]}"]
+                from .llm import last_finish
+
+                d, errors = None, [f"not a valid notice object: {str(e)[:300]} (finish_reason={last_finish[0]}, "
+                                   f"reply starts: {content[:120]!r})"]
             if not errors and d is not None:
                 notice = self._finish(date, d.disruptions, unavailable, d.text_en, d.text_ar, d.policy_refs,
                                       "model", attempt, first_errors, flags)

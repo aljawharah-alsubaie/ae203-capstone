@@ -39,7 +39,7 @@ class Settings:
     tool_mode: str = "model"             # "model": the model calls the tools; "code": code fetches every route
     repairs: int = 2                     # how many times a failing notice goes back to the model with its errors
     retrieve_min_score: float = 8.0      # BM25 score under which a policy passage is not given to the model
-    max_tokens: int = 1200               # cap on the output of one model call
+    max_tokens: int = 4000               # cap on the output of one model call
     price_in: float = 0.0                # USD per million input tokens (free models: 0)
     price_out: float = 0.0               # USD per million output tokens
     cost_limit_per_1000: float = 5.0     # USD per 1,000 requests; above it a request uses the template fallback
@@ -55,7 +55,7 @@ class Settings:
             tool_mode=os.getenv("TOOL_MODE", "model"),
             repairs=int(os.getenv("NOTICE_REPAIRS", "2")),
             retrieve_min_score=_f("RETRIEVE_MIN_SCORE", 8.0),
-            max_tokens=int(os.getenv("MAX_TOKENS", "1200")),
+            max_tokens=int(os.getenv("MAX_TOKENS") or "4000"),
             price_in=_f("PRICE_IN_PER_M", 0.0),
             price_out=_f("PRICE_OUT_PER_M", 0.0),
             cost_limit_per_1000=_f("COST_LIMIT_PER_1000", 5.0),
