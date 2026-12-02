@@ -161,3 +161,55 @@ read every check, and checked the expected results of the evaluation set against
 ---
 Data: synthetic Darb Transit Authority data from the course repository
 ([SDAIAAcademy/ae-203](https://github.com/SDAIAAcademy/ae-203), `labs/data`).
+
+## Demo screenshots
+
+Manual checks reproduced in the FastAPI interactive docs at `/docs`.
+
+### Service health
+
+`GET /health` returned HTTP 200 and reported the available service dates.
+
+![Service health](demo-screenshots/01-health.webp)
+
+### Bilingual notice from an Arabic request
+
+The Arabic request for 3 November returned a notice in both languages. Both texts report a 30-minute delay for route M4.
+
+![Bilingual notice from an Arabic request](demo-screenshots/02-bilingual-notice.webp)
+
+### Human approval
+
+The notice moved to `approved` and the response recorded the reviewer.
+
+![Human approval](demo-screenshots/03-approval.webp)
+
+### Human rejection
+
+A separate notice moved to `rejected` and recorded the reason “Needs manual review”. This response identifies its source as the template fallback.
+
+![Human rejection](demo-screenshots/04-rejection.webp)
+
+### Final decision
+
+Attempting to approve the rejected notice returned HTTP 409.
+
+![Final decision](demo-screenshots/05-final-decision.webp)
+
+### Date outside the data window
+
+The request for 20 November returned `answered: false` and no notice because the service data ended on 15 November.
+
+![Date outside the data window](demo-screenshots/06-outside-data-window.webp)
+
+### Unknown notice ID
+
+`GET /notices/N-missing` returned HTTP 404.
+
+![Unknown notice ID](demo-screenshots/07-missing-notice.webp)
+
+### Unrelated question without a service date
+
+The question about the capital of France returned `answered: false` and no notice.
+
+![Unrelated question without a service date](demo-screenshots/08-out-of-scope.webp)
