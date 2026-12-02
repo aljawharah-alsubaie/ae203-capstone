@@ -2,7 +2,7 @@
 
 Case: **C (disruption notices for operations)**, AE-203 *Building Applications on Language Models*, SDAIA Academy.
 
-**Team:** Aljawharah Alsubaie (الجوهرة السبيعي)
+**Team:** Aljawharah Alsubaie (الجوهرة السبيعي), Reema Alfayez (ريما الفايز), Mashael Aljubaisi (مشاعل الجبيسي)
 
 > 🇸🇦 Arabic walkthrough of the whole project: [GUIDE_AR.md](GUIDE_AR.md)
 
